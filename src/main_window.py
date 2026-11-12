@@ -2,7 +2,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QTreeView, QMainWindow, QSlider, QVBoxLayout, QWidget, QPushButton, QFileDialog, QApplication, QComboBox, QProgressBar, QMenu, QMessageBox
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QTreeView, QMainWindow, QSlider, QVBoxLayout, QWidget, QPushButton, QFileDialog, QApplication, QComboBox, QProgressBar, QMenu, QMessageBox, QGridLayout
 from PySide6.QtCore import Qt, QDir, Signal, QSize, QSettings, QTimer, QEvent, QPoint, QRect
 from PySide6.QtGui import QIcon, QKeyEvent, QKeySequence, QShortcut
 from PySide6.QtMultimedia import QMediaPlayer, QMediaMetaData
@@ -947,20 +947,28 @@ class MainWindow(QMainWindow):
 
 
         # view & play section layout
-        view_play_section_layout = QVBoxLayout()
+        view_play_section_layout = QGridLayout()
+        view_play_section_layout.setRowStretch(0, 1)
         view_play_section.setLayout(view_play_section_layout)
 
+        main_view_section = QWidget()
         play_section = QWidget()
-        view_section = QWidget()
+
+        main_view_section_layout = QVBoxLayout()
+        main_view_section.setLayout(main_view_section_layout)
+
         tool_section = QWidget()
+        view_section = QWidget()
         self.tool_section = tool_section
         self.metadata_panel = MetadataPanel()
 
-        view_play_section_layout.addWidget(tool_section)
-        view_play_section_layout.addWidget(self.metadata_panel)
-        view_play_section_layout.addWidget(view_section, 9, alignment=Qt.AlignCenter)
-        view_play_section_layout.addWidget(play_section, 1)
+        view_play_section_layout.addWidget(main_view_section, 0, 0)
+        view_play_section_layout.addWidget(play_section, 1, 0)
 
+        main_view_section_layout.addWidget(tool_section)
+        main_view_section_layout.addWidget(self.metadata_panel)
+        main_view_section_layout.addWidget(view_section, 9, alignment=Qt.AlignCenter)
+        
 
         # tool section layout
         tool_section_layout = QHBoxLayout()
