@@ -17,6 +17,7 @@ from favorites_manager import FavoritesManager
 from metadata_panel import MetadataPanel
 from controls_panel import ControlsPanel
 from project_map_panel import ProjectMapPanel
+from pattern_background import PatternBackground
 
 
 # Keyboard navigation
@@ -843,7 +844,7 @@ class MainWindow(QMainWindow):
         self.icons_path = Path(__file__).resolve().parent.parent / "assets" / "icons"
 
         # central widget and layout
-        central_widget = QWidget()
+        central_widget = PatternBackground()
         central_widget.setObjectName("central_widget")
         self.setCentralWidget(central_widget)
         central_widget_layout = QHBoxLayout()

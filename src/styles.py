@@ -82,7 +82,7 @@ QProgressBar#index_progress::chunk {
 /* Tool Buttons */
 
 QPushButton#tool_buttons {
-    background-color: transparent;
+    background-color: #1b1b1b;
 }
 
 QPushButton#tool_buttons:hover {
@@ -90,7 +90,7 @@ QPushButton#tool_buttons:hover {
 }
 
 QPushButton#tool_buttons:pressed {
-    background-color: transparent;
+    background-color: #1b1b1b;
 }
 
 QPushButton#tool_buttons:checked {
