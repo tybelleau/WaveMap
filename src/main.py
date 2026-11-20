@@ -2,7 +2,7 @@ import sys
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QIcon, QPalette, QColor, QFontDatabase, QFont
 from pathlib import Path
-from main_window import MainWindow
+from main_window import MainWindow, TreeRowStyle
 from styles import STYLESHEET
 from database import Database
 
@@ -23,6 +23,7 @@ palette.setColor(QPalette.Accent, QColor("#7ebcc4"))
 app.setPalette(palette)
 app.setWindowIcon(QIcon(str(BASE_DIR / "assets" / "icons" / "wavemap_logo.svg")))
 
+app.setStyle(TreeRowStyle())
 app.setStyleSheet(STYLESHEET)
 
 # Creates database

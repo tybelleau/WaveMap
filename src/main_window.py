@@ -2,9 +2,9 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QTreeView, QMainWindow, QSlider, QVBoxLayout, QWidget, QPushButton, QFileDialog, QApplication, QComboBox, QProgressBar, QMenu, QMessageBox, QGridLayout
-from PySide6.QtCore import Qt, QDir, Signal, QSize, QSettings, QTimer, QEvent, QPoint, QRect
-from PySide6.QtGui import QIcon, QKeyEvent, QKeySequence, QShortcut
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QTreeView, QMainWindow, QSlider, QVBoxLayout, QWidget, QPushButton, QFileDialog, QApplication, QComboBox, QProgressBar, QMenu, QMessageBox, QGridLayout, QProxyStyle, QStyle, QStyleFactory, QStyleOptionViewItem
+from PySide6.QtCore import Qt, QDir, Signal, QSize, QSettings, QTimer, QEvent, QPoint, QRect, QRectF
+from PySide6.QtGui import QIcon, QKeyEvent, QKeySequence, QShortcut, QColor, QPainter
 from PySide6.QtMultimedia import QMediaPlayer, QMediaMetaData
 
 from file_system_manager import AudioFilterModel, is_supported_audio, AudioFileSystemModel, AudioSearchIndex
@@ -20,7 +20,66 @@ from project_map_panel import ProjectMapPanel
 from pattern_background import PatternBackground
 
 
-# Keyboard navigation
+# Cursor generated to help create the tree row selector styling
+class TreeRowStyle(QProxyStyle):
+    def __init__(self):
+        base = QStyleFactory.create("windows11")
+        if base is None:
+            base = QStyleFactory.create("windowsvista")
+        super().__init__(base)
+
+    def drawPrimitive(self, element, option, painter, widget=None):
+        if (
+            element == QStyle.PrimitiveElement.PE_PanelItemViewRow
+            and isinstance(widget, QTreeView)
+            and isinstance(option, QStyleOptionViewItem)
+            and option.features & QStyleOptionViewItem.ViewItemFeature.IsDecorationForRootColumn
+        ):
+            hot = option.state & (
+                QStyle.StateFlag.State_Selected | QStyle.StateFlag.State_MouseOver
+            )
+            if hot:
+                self._paint_row_highlight(painter, option, widget)
+            return
+
+        super().drawPrimitive(element, option, painter, widget)
+
+    def drawControl(self, element, option, painter, widget=None):
+        if (
+            element == QStyle.ControlElement.CE_ItemViewItem
+            and isinstance(widget, QTreeView)
+            and isinstance(option, QStyleOptionViewItem)
+        ):
+            plain = QStyleOptionViewItem(option)
+            plain.state &= ~QStyle.StateFlag.State_Selected
+            plain.state &= ~QStyle.StateFlag.State_MouseOver
+            super().drawControl(element, plain, painter, widget)
+            return
+
+        super().drawControl(element, option, painter, widget)
+
+    def _paint_row_highlight(self, painter, option, widget):
+        indent = widget.indentation()
+        branch = option.rect
+        left = branch.right() - indent + 1
+        row = QRect(0, branch.top(), widget.viewport().width(), branch.height())
+        rect = QRect(
+            left,
+            branch.top(),
+            widget.viewport().width() - left,
+            branch.height(),
+        )
+        rect = rect.adjusted(0, 0, -4, 0)
+
+        painter.save()
+        painter.setClipRect(row)
+        painter.setRenderHint(QPainter.Antialiasing, True)
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(QColor("#3C3C3C"))
+        painter.drawRoundedRect(QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5), 4, 4)
+        painter.restore()
+
+
 class AudioTreeView(QTreeView):
     drag_request = Signal(object)
 
@@ -227,7 +286,7 @@ class MapButton(IconButtons):
             self.badge.setParent(parent)
 
         self.badge.adjustSize()
-        local = QPoint(self.width() - self.badge.width() + 4, -3)
+        local = QPoint(self.width() - self.badge.width() - 1, 1)
         self.badge.move(self.mapToParent(local))
         self.badge.raise_()
 
@@ -859,7 +918,7 @@ class MainWindow(QMainWindow):
         self.icons_path = Path(__file__).resolve().parent.parent / "assets" / "icons"
 
         # central widget and layout
-        central_widget = PatternBackground()
+        central_widget = QWidget()
         central_widget.setObjectName("central_widget")
         self.setCentralWidget(central_widget)
         central_widget_layout = QHBoxLayout()
@@ -869,7 +928,7 @@ class MainWindow(QMainWindow):
 
         file_section = QWidget()
         file_section.setObjectName("file_section")
-        view_play_section = QWidget()
+        view_play_section = PatternBackground()
 
         central_widget_layout.addWidget(file_section, 1)
         central_widget_layout.addWidget(view_play_section, 2)

@@ -28,10 +28,10 @@ class PatternBackground(QWidget):
         painter.setPen(pen)
         spacing_px = max(1, round(self.spacing * ratio))
         arm_px = max(1, round(self.arm * ratio))
-        y = spacing_px // 2
+        y = (pixel_height // 2) % spacing_px
 
         while y < pixel_height:
-            x = spacing_px // 2
+            x = (spacing_px // 2) % spacing_px
 
             while x < pixel_width:
                 painter.drawLine(x - arm_px, y - arm_px, x + arm_px, y + arm_px)
