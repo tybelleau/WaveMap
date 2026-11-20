@@ -8,13 +8,10 @@ class FilterButton(QPushButton):
         super().__init__(parent)
 
         # Icon
-        self.normal_size = QSize(20, 20)
-        self.hover_size = QSize(23, 23)
-
-        self.setIcon(QIcon(str(icon_path)))
+        self.normal_size = QSize(24, 24)
+        self.set_icons(icon_path)
         self.setIconSize(self.normal_size)
-
-        self.setFixedSize(32, 32)
+        self.setFixedSize(40, 40)
 
         # Button styling
         self.setStyleSheet("""
@@ -42,12 +39,23 @@ class FilterButton(QPushButton):
 
         self.update_badge_position()
 
+    def set_icons(self, icon_path):
+        icon_path = Path(icon_path)
+        self.normal_icon = QIcon(str(icon_path))
+        blue_path = icon_path.with_stem(icon_path.stem + "_blue")
+        self.hover_icon = QIcon(str(blue_path))
+
+        if self.underMouse():
+            self.setIcon(self.hover_icon)
+        else:
+            self.setIcon(self.normal_icon)
+
     def enterEvent(self, event):
-        self.setIconSize(self.hover_size)
+        self.setIcon(self.hover_icon)
         super().enterEvent(event)
 
     def leaveEvent(self, event):
-        self.setIconSize(self.normal_size)
+        self.setIcon(self.normal_icon)
         super().leaveEvent(event)
 
     def set_filter_count(self, count):

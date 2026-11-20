@@ -108,17 +108,14 @@ class AudioTreeView(QTreeView):
             previous_index = self.indexAbove(previous_index)
 
 
-# Generic icon button with hover scaling
+# Generic icon class with hover effect
 class IconButtons(QPushButton):
     def __init__(self, icon_path, parent=None):
         super().__init__(parent)
 
         self.normal_size = QSize(24, 24)
-        self.hover_size = QSize(29, 29)
-
-        self.setIcon(QIcon(str(icon_path)))
+        self.set_icons(icon_path)
         self.setIconSize(self.normal_size)
-
         self.setFixedSize(40, 40)
 
         self.setStyleSheet("""
@@ -139,18 +136,38 @@ class IconButtons(QPushButton):
             }
         """)
 
+        self.toggled.connect(self.show_checked_icon)
+
+    def set_icons(self, icon_path):
+        icon_path = Path(icon_path)
+        self.normal_icon = QIcon(str(icon_path))
+        blue_path = icon_path.with_stem(icon_path.stem + "_blue")
+        self.hover_icon = QIcon(str(blue_path))
+
+        if self.underMouse():
+            self.setIcon(self.hover_icon)
+        else:
+            self.setIcon(self.normal_icon)
+
     def enterEvent(self, event):
-        self.setIconSize(self.hover_size)
+        self.setIcon(self.hover_icon)
         super().enterEvent(event)
 
     def leaveEvent(self, event):
-        self.setIconSize(self.normal_size)
+        if not self.isChecked():
+            self.setIcon(self.normal_icon)
         super().leaveEvent(event)
 
+    def show_checked_icon(self, checked):
+        if checked:
+            self.setIcon(self.hover_icon)
+        else:
+            self.setIcon(self.normal_icon)
 
-class MapButton(QPushButton):
-    def __init__(self, parent=None):
-        super().__init__("Map", parent)
+
+class MapButton(IconButtons):
+    def __init__(self, icon_path, parent=None):
+        super().__init__(icon_path, parent)
 
         self.setObjectName("tool_buttons")
         self.setCheckable(True)
@@ -278,9 +295,7 @@ class MainWindow(QMainWindow):
         else:
             icon_name = "play_icon.svg"
 
-        self.play_button.setIcon(
-            QIcon(str(self.icons_path / icon_name))
-        )
+        self.play_button.set_icons(self.icons_path / icon_name)
 
     def space_pressed(self):
         current_index = self.file_tree.currentIndex()
@@ -800,10 +815,10 @@ class MainWindow(QMainWindow):
         area = self.centralWidget().rect()
         tool_bottom = self.tool_section.mapTo(
             self.centralWidget(),
-            self.tool_section.rect().bottomLeft(),
+            QPoint(0, self.tool_section.height()),
         ).y()
 
-        margin = 8
+        margin = 10
         panel_width = int(area.width() / 3)
         return QRect(
             area.width() - panel_width - margin,
@@ -848,6 +863,8 @@ class MainWindow(QMainWindow):
         central_widget.setObjectName("central_widget")
         self.setCentralWidget(central_widget)
         central_widget_layout = QHBoxLayout()
+        central_widget_layout.setContentsMargins(10, 10, 10, 10)
+        central_widget_layout.setSpacing(10)
         central_widget.setLayout(central_widget_layout)
 
         file_section = QWidget()
@@ -881,6 +898,7 @@ class MainWindow(QMainWindow):
         self.file_model.setRootPath("")
         self.file_tree.setModel(self.audio_filter_model)
         self.file_tree.header().hide()
+        self.file_tree.setIndentation(10)
         self.file_tree.setColumnHidden(1, True)
         self.file_tree.setColumnHidden(2, True)
         self.file_tree.setColumnHidden(3, True)
@@ -949,12 +967,15 @@ class MainWindow(QMainWindow):
         # view & play section layout
         view_play_section_layout = QGridLayout()
         view_play_section_layout.setRowStretch(0, 1)
+        view_play_section_layout.setContentsMargins(0, 0, 0, 0)
         view_play_section.setLayout(view_play_section_layout)
 
         main_view_section = QWidget()
         play_section = QWidget()
 
         main_view_section_layout = QVBoxLayout()
+        main_view_section_layout.setSpacing(0)
+        main_view_section_layout.setContentsMargins(0, 0, 0, 0)
         main_view_section.setLayout(main_view_section_layout)
 
         tool_section = QWidget()
@@ -967,28 +988,30 @@ class MainWindow(QMainWindow):
 
         main_view_section_layout.addWidget(tool_section)
         main_view_section_layout.addWidget(self.metadata_panel)
+        main_view_section_layout.addSpacing(6)
         main_view_section_layout.addWidget(view_section, 9, alignment=Qt.AlignCenter)
         
 
         # tool section layout
         tool_section_layout = QHBoxLayout()
+        tool_section_layout.setContentsMargins(0, 0, 0, 0)
+        tool_section_layout.setSpacing(0)
         tool_section.setLayout(tool_section_layout)
 
         empty_space = QWidget()
-        self.compare_button = QPushButton("Compare")
+        self.compare_button = IconButtons(self.icons_path / "compare_icon.svg")
         self.compare_button.setObjectName("tool_buttons")
         self.compare_button.setCheckable(True)
-        self.metadata_button = QPushButton("Metadata")
+        self.metadata_button = IconButtons(self.icons_path / "metadata_icon.svg")
         self.metadata_button.setObjectName("tool_buttons")
         self.metadata_button.setCheckable(True)
         self.metadata_button.toggled.connect(self.metadata_panel.setVisible)
-        self.loop_button = QPushButton("Loop")
+        self.loop_button = IconButtons(self.icons_path / "loop_icon.svg")
         self.loop_button.setObjectName("tool_buttons")
         self.loop_button.setCheckable(True)
         self.loop_button.toggled.connect(self.audio_player.set_looping)
-        self.map_button = MapButton()
-        # self.controls_button = IconButtons(self.icons_path / "controls_icon.svg") - then remove next 2 lines
-        self.controls_button = QPushButton("Controls")
+        self.map_button = MapButton(self.icons_path / "map_icon.svg")
+        self.controls_button = IconButtons(self.icons_path / "controls_icon.svg")
         self.controls_button.setObjectName("tool_buttons")
         self.controls_button.setCheckable(True)
 
