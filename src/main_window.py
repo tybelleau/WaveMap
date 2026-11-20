@@ -2,7 +2,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QTreeView, QMainWindow, QSlider, QVBoxLayout, QWidget, QPushButton, QFileDialog, QApplication, QComboBox, QProgressBar, QMenu, QMessageBox, QGridLayout, QProxyStyle, QStyle, QStyleFactory, QStyleOptionViewItem
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QTreeView, QMainWindow, QSlider, QVBoxLayout, QWidget, QPushButton, QFileDialog, QApplication, QComboBox, QProgressBar, QMenu, QGridLayout, QProxyStyle, QStyle, QStyleFactory, QStyleOptionViewItem
 from PySide6.QtCore import Qt, QDir, Signal, QSize, QSettings, QTimer, QEvent, QPoint, QRect, QRectF
 from PySide6.QtGui import QIcon, QKeyEvent, QKeySequence, QShortcut, QColor, QPainter
 from PySide6.QtMultimedia import QMediaPlayer, QMediaMetaData
@@ -988,7 +988,7 @@ class MainWindow(QMainWindow):
 
         # search bar container layout
         search_bar_container_layout = QHBoxLayout()
-        search_bar_container_layout.setSpacing(6)
+        search_bar_container_layout.setSpacing(0)
         search_bar_container.setLayout(search_bar_container_layout)
 
         self.search_bar = QComboBox()
@@ -999,7 +999,6 @@ class MainWindow(QMainWindow):
             self.icons_path / "filter_icon.svg"
         )
         self.filter_button.setObjectName("filter_button")
-        self.filter_button.setFixedWidth(32)
         self.filter_button.clicked.connect(self.show_filter_panel)
 
         search_bar_container_layout.addWidget(self.search_bar)
