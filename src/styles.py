@@ -53,17 +53,7 @@ QTreeView {
 }
 
 QTreeView::item {
-    padding: 3px, 4px;
-}
-
-QTreeView::item:hover {
-    background-color: rgba(255, 255, 255, 0.06);
-}
-
-QTreeView::item:selected {
-    background-color: rgba(255, 255, 255, 0.10);
-    color: white;
-    border-radius: 4px;
+    padding: 4px 4px;
 }
 
 QProgressBar#index_progress {
@@ -83,19 +73,7 @@ QProgressBar#index_progress::chunk {
 
 QPushButton#tool_buttons {
     background-color: transparent;
-}
-
-QPushButton#tool_buttons:hover {
-    background-color: #3C3C3C;
-}
-
-QPushButton#tool_buttons:pressed {
-    background-color: transparent;
-}
-
-QPushButton#tool_buttons:checked {
-    background-color: #7ebcc4;
-    color: #1b1b1b;
+    border: none;
 }
 
 
@@ -176,15 +154,20 @@ QLabel#map_name_missing {
     color: #939393;
 }
 
+QWidget#map_row {
+    background: transparent;
+    border-radius: 4px;
+}
+
+QWidget#map_row[hovered="true"] {
+    background-color: #3C3C3C;
+}
+
 QPushButton#map_trash {
     background-color: transparent;
     border: none;
     border-radius: 4px;
     padding: 0px;
-}
-
-QPushButton#map_trash:hover {
-    background-color: #c44747;
 }
 
 QPushButton#map_action_button {

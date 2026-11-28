@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="icons" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: none;
+        stroke: #7fbcc4;
+        stroke-miterlimit: 10;
+        stroke-width: 40px;
+      }
+    </style>
+  </defs>
+  <rect class="cls-1" x="262.45" y="210.9" width="184.49" height="578.21" rx="12" ry="12"/>
+  <rect class="cls-1" x="553.05" y="210.9" width="184.49" height="578.21" rx="12" ry="12"/>
+</svg>

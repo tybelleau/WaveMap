@@ -21,9 +21,13 @@ class MapRow(QWidget):
         self.drag_origin = None
         self.drag_started = False
         self.trash_visible = False
+        trash_icon = Path(trash_icon)
         self.trash_icon = QIcon(str(trash_icon))
+        self.trash_icon_red = QIcon(str(trash_icon.with_stem(trash_icon.stem + "_red")))
 
         self.setMouseTracking(True)
+        self.setObjectName("map_row")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setFixedHeight(self.fontMetrics().height() + 10)
@@ -89,11 +93,25 @@ class MapRow(QWidget):
             return
 
         self.trash_visible = visible
+        self.update_trash_icon()
 
-        if visible:
-            self.trash_button.setIcon(self.trash_icon)
-        else:
+    def update_trash_icon(self):
+        if not self.trash_visible:
             self.trash_button.setIcon(QIcon())
+            return
+
+        if self.trash_button.underMouse():
+            self.trash_button.setIcon(self.trash_icon_red)
+        else:
+            self.trash_button.setIcon(self.trash_icon)
+
+    def set_hovered(self, hovered):
+        if self.property("hovered") == hovered:
+            return
+        self.setProperty("hovered", hovered)
+        self.style().unpolish(self)
+        self.style().polish(self)
+        self.update()
 
     def contains_cursor(self):
         return self.rect().contains(self.mapFromGlobal(QCursor.pos()))
@@ -108,11 +126,13 @@ class MapRow(QWidget):
             QEvent.Type.Leave,
         ):
             self.hover_changed.emit()
+            self.update_trash_icon()
 
         return super().eventFilter(watched, event)
 
     def enterEvent(self, event):
         self.hover_changed.emit()
+
         super().enterEvent(event)
 
     def leaveEvent(self, event):
@@ -193,7 +213,7 @@ class ProjectMapPanel(QFrame):
         self.row_list.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
 
         self.row_layout = QVBoxLayout(self.row_list)
-        self.row_layout.setContentsMargins(0, 0, 8, 0)
+        self.row_layout.setContentsMargins(0, 0, 0, 0)
         self.row_layout.setSpacing(3)
         self.row_layout.addStretch(1)
 
@@ -345,6 +365,7 @@ class ProjectMapPanel(QFrame):
 
         for row in self.rows:
             row.set_trash_visible(row is hovered)
+            row.set_hovered(row is hovered)
 
     def start_drag(self):
         paths = self.existing_paths()
